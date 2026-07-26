@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sala de estudio — 7mo EGB C</title>
+<meta name="theme-color" content="#0E1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudio 7mo">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230E1420'/%3E%3Crect x='18' y='46' width='64' height='8' rx='4' fill='%23F2A33C'/%3E%3C/svg%3E">
+<style>
+:root{
+  --fondo:#0E1420; --panel:#151D2C; --panel2:#1C2637; --borde:#27334A;
+  --texto:#E8EDF5; --tenue:#8A97AC; --ambar:#F2A33C; --verde:#3FBF7F;
+  --rojo:#E5544B; --azul:#4C8DF6;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--fondo)}
+body{font-family:var(--sans);color:var(--texto);line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.oculto{display:none !important}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px 28px}
+
+/* barra de enfoque: elemento firma, siempre arriba */
+#barra{position:fixed;top:0;left:0;right:0;height:3px;background:#1B2333;z-index:60}
+#barra i{display:block;height:100%;width:0;background:var(--ambar);transition:width 1s linear}
+
+header.top{display:flex;align-items:baseline;gap:10px;padding:10px 0 2px}
+header.top h1{font-size:15px;letter-spacing:.02em;margin:0;font-weight:700}
+header.top span{font-family:var(--mono);font-size:11px;color:var(--tenue);letter-spacing:.08em;text-transform:uppercase}
+header.top .reloj{margin-left:auto;font-family:var(--mono);font-size:20px;color:var(--ambar);font-variant-numeric:tabular-nums}
+
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);
+  margin:24px 0 8px;font-weight:700}
+p.nota{font-size:13px;color:var(--tenue);margin:4px 0}
+
+.tarj{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:10px}
+.tarj.acento{border-left:3px solid var(--ambar)}
+
+/* lista de exámenes */
+.ex{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ex .dias{width:52px;flex:none;text-align:center;font-family:var(--mono)}
+.ex .dias b{display:block;font-size:22px;line-height:1;color:var(--ambar)}
+.ex .dias span{font-size:9.5px;color:var(--tenue);letter-spacing:.1em;text-transform:uppercase}
+.ex .info{flex:1;min-width:0}
+.ex .info b{display:block;font-size:15px;font-weight:650}
+.ex .info span{font-size:12px;color:var(--tenue);font-family:var(--mono)}
+.ex .dom{flex:none;text-align:right;font-family:var(--mono);font-size:12px}
+.ex .dom b{display:block;font-size:17px}
+.ex.urgente .dias b{color:var(--rojo)}
+.ex.hoy{border-color:var(--ambar)}
+
+.medidor{height:4px;background:#111827;border-radius:2px;overflow:hidden;margin-top:6px}
+.medidor i{display:block;height:100%;background:var(--verde)}
+
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:var(--ambar);color:#10151F;border-radius:12px;padding:15px;font-weight:750;font-size:15px;
+  letter-spacing:.02em}
+.btn:active{filter:brightness(.92)}
+.btn.sec{background:transparent;color:var(--texto);border:1px solid var(--borde)}
+.btn.fila{width:auto;flex:1;padding:13px 10px;font-size:14px}
+.opciones{display:flex;gap:8px;margin-top:10px}
+
+/* sesión */
+.cab{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cab .mat{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:700}
+.cab .cont{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--tenue)}
+.preg{font-size:19px;line-height:1.4;font-weight:600;margin:2px 0 14px}
+.op{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--borde);
+  border-radius:12px;padding:14px;margin-bottom:8px;font-size:15px}
+.op:active{border-color:var(--tenue)}
+.op.ok{border-color:var(--verde);background:rgba(63,191,127,.12)}
+.op.mal{border-color:var(--rojo);background:rgba(229,84,75,.12)}
+.op.reveal{border-color:var(--verde)}
+.resp{background:var(--panel2);border:1px solid var(--borde);border-left:3px solid var(--verde);
+  border-radius:0 12px 12px 0;padding:14px;font-size:14.5px;margin-top:10px}
+.exp{font-size:13.5px;color:var(--tenue);margin-top:10px;padding-left:12px;border-left:2px solid var(--borde)}
+.autoev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.autoev button{border:1px solid var(--borde);border-radius:12px;padding:12px 6px;font-size:13px;font-weight:650}
+.autoev button.si{border-color:var(--verde);color:var(--verde)}
+.autoev button.medio{border-color:var(--ambar);color:var(--ambar)}
+.autoev button.no{border-color:var(--rojo);color:var(--rojo)}
+.etiq{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;border:1px solid var(--borde);color:var(--tenue);margin-bottom:10px}
+
+/* pausa y resultados */
+.centro{text-align:center;padding:30px 10px}
+.centro .grande{font-family:var(--mono);font-size:56px;color:var(--ambar);font-variant-numeric:tabular-nums;line-height:1}
+.centro h3{font-size:20px;margin:14px 0 6px}
+.centro p{color:var(--tenue);font-size:14px;margin:0 0 8px}
+.marcador{display:flex;justify-content:center;gap:26px;margin:18px 0}
+.marcador div{text-align:center}
+.marcador b{display:block;font-family:var(--mono);font-size:26px}
+.marcador span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue)}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#0B1019;border-top:1px solid var(--borde);
+  display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 4px 14px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--tenue);font-weight:700}
+nav button[aria-current="true"]{color:var(--ambar);box-shadow:inset 0 2px 0 var(--ambar)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:9px 6px;border-bottom:1px solid var(--borde);vertical-align:top}
+td:first-child{color:var(--tenue)}
+.pill{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--borde)}
+.chip{border:1px solid var(--borde);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:650}
+.chip[aria-pressed="true"]{border-color:var(--ambar);color:var(--ambar)}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div id="barra"><i></i></div>
+<div class="wrap">
+
+<header class="top">
+  <h1 id="tit">Sala de estudio</h1>
+  <span id="sub">7mo EGB C</span>
+  <span class="reloj oculto" id="reloj">00:00</span>
+</header>
+
+<!-- ===== HOY ===== -->
+<section id="vHoy">
+  <div class="tarj acento">
+    <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:700">Próximo examen</div>
+    <div id="proxNombre" style="font-size:21px;font-weight:700;margin:6px 0 2px"></div>
+    <div id="proxDet" style="font-family:var(--mono);font-size:13px;color:var(--tenue)"></div>
+    <div class="opciones">
+      <button class="btn fila" id="btn25">Sesión 25 min</button>
+      <button class="btn fila sec" id="btn15">15 min</button>
+    </div>
+  </div>
+
+  <h2>Calendario y dominio</h2>
+  <div id="listaEx"></div>
+
+  <h2>Tu estado</h2>
+  <div class="tarj">
+    <div class="marcador">
+      <div><b id="stDom">0</b><span>Dominadas</span></div>
+      <div><b id="stRep">0</b><span>En repaso</span></div>
+      <div><b id="stDeb">0</b><span>Débiles</span></div>
+    </div>
+    <p class="nota" style="text-align:center">Una tarjeta se considera dominada cuando la aciertas tres veces en días distintos.</p>
+  </div>
+</section>
+
+<!-- ===== SESIÓN ===== -->
+<section id="vSesion" class="oculto">
+  <div class="cab">
+    <span class="mat" id="sMat"></span>
+    <span class="cont" id="sCont"></span>
+  </div>
+  <div class="tarj">
+    <span class="etiq" id="sTipo"></span>
+    <div class="preg" id="sPreg"></div>
+    <div id="sCuerpo"></div>
+  </div>
+  <div class="opciones" style="margin-top:12px">
+    <button class="btn sec fila" id="sSalir">Terminar sesión</button>
+  </div>
+</section>
+
+<!-- ===== PAUSA ===== -->
+<section id="vPausa" class="oculto">
+  <div class="tarj centro">
+    <div class="grande" id="pReloj">05:00</div>
+    <h3>Descanso</h3>
+    <p>Levántate, toma agua, mira lejos de la pantalla. No revises el teléfono: eso no descansa la atención.</p>
+    <button class="btn sec" id="pSaltar" style="margin-top:14px">Saltar el descanso</button>
+  </div>
+</section>
+
+<!-- ===== FIN DE SESIÓN ===== -->
+<section id="vFin" class="oculto">
+  <div class="tarj centro">
+    <h3 id="fTit">Sesión terminada</h3>
+    <div class="marcador">
+      <div><b id="fVistas">0</b><span>Tarjetas</span></div>
+      <div><b id="fAcierto">0%</b><span>Acierto</span></div>
+      <div><b id="fMin">0</b><span>Minutos</span></div>
+    </div>
+    <p id="fTexto"></p>
+    <div class="opciones">
+      <button class="btn fila" id="fSeguir">Otra sesión</button>
+      <button class="btn fila sec" id="fSalir">Al panel</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SIMULACRO ===== -->
+<section id="vSim" class="oculto">
+  <h2>Simulacro</h2>
+  <p class="nota">Diez preguntas seguidas, sin explicaciones hasta el final. Sirve para saber si de verdad está listo.</p>
+  <div id="listaSim" style="margin-top:12px"></div>
+</section>
+
+<!-- ===== DÉBILES ===== -->
+<section id="vDebiles" class="oculto">
+  <h2>Lo que todavía falla</h2>
+  <p class="nota">Estas son las tarjetas que has fallado o marcado como no sabidas. Son la prioridad.</p>
+  <div id="listaDeb" style="margin-top:12px"></div>
+</section>
+
+<!-- ===== AJUSTES ===== -->
+<section id="vAjustes" class="oculto">
+  <h2>Paralelo</h2>
+  <p class="nota">El calendario cargado corresponde a 7EGB "C". Los temarios son comunes a los paralelos A, B y C.</p>
+  <h2>Avance por materia</h2>
+  <table id="tablaAv"></table>
+  <h2>Datos</h2>
+  <div class="fila"><button class="chip" id="borrar">Borrar todo el avance</button></div>
+  <p class="nota" style="margin-top:18px">Fuente: Horario de Evaluaciones Sumativas EGB Media y Temarios versión 11, periodo escolar 2026-2027.</p>
+</section>
+
+</div>
+
+<nav>
+  <button data-v="vHoy">Hoy</button>
+  <button data-v="vSim">Simulacro</button>
+  <button data-v="vDebiles">Débiles</button>
+  <button data-v="vAjustes">Ajustes</button>
+</nav>
+
+<script>
+/* ============================================================
+   BANCO DE ESTUDIO — 7MO EGB "C" · 1er periodo 2026-2027
+   Tipos de tarjeta:
+     mc    opción múltiple con respuesta verificable
+     rec   recuerdo activo: piensa, luego te autocalificas
+     tarea trabajo fuera de pantalla (cuaderno, libro, práctica)
+   ============================================================ */
+
+const MATERIAS={
+
+/* ---------- EDUCACIÓN FÍSICA · lunes 27 julio ---------- */
+edfisica:{n:"Educación Física",c:"#43A047",items:[
+ {t:"mc",q:"¿Para qué sirve la movilidad articular al inicio de la clase?",
+  o:["Preparar las articulaciones y reducir el riesgo de lesión","Aumentar la masa muscular","Bajar de peso rápido"],a:0,
+  e:"Es parte del calentamiento: lubrica las articulaciones y eleva la temperatura corporal."},
+ {t:"mc",q:"En las voces de mando, ¿qué es la voz preventiva?",
+  o:["La que anuncia lo que se va a hacer","La que ordena ejecutar de inmediato","La que corrige un error"],a:0,
+  e:"Primero la preventiva (por ejemplo, 'de frente'), luego la ejecutiva ('¡mar!')."},
+ {t:"mc",q:"¿Qué es la voz ejecutiva?",
+  o:["La orden que hace ejecutar el movimiento","El aviso previo","El silbato del profesor"],a:0},
+ {t:"rec",q:"Enumera los cuatro ejercicios del circuito físico en orden.",
+  r:"E1: sentadilla con salto y lateralidad + coordinación + velocidad. E2: saltos bipodales en vallas + coordinación + velocidad. E3: caminata de oso + escaladores. E4: flexiones de brazos adaptadas + velocidad con cambio de dirección."},
+ {t:"mc",q:"La 'caminata de oso' y los escaladores trabajan sobre todo…",
+  o:["La zona media y los miembros superiores","Solo las piernas","Solo el cuello"],a:0},
+ {t:"mc",q:"¿Qué significa 'salto bipodal'?",
+  o:["Saltar con los dos pies a la vez","Saltar con un solo pie","Saltar hacia atrás"],a:0},
+ {t:"mc",q:"¿Qué se hace en la parte final de la clase?",
+  o:["Ejercicios de respiración y flexibilidad","El circuito completo otra vez","Movilidad articular"],a:0,
+  e:"Es la vuelta a la calma: baja las pulsaciones y estira la musculatura trabajada."},
+ {t:"mc",q:"Las flexiones de brazos fortalecen principalmente…",
+  o:["Pecho, hombros y tríceps","Cuádriceps y glúteos","Abdomen únicamente"],a:0},
+ {t:"tarea",q:"Ensaya el circuito completo",
+  d:"Haz una vuelta de los cuatro ejercicios con técnica lenta y controlada. No busques velocidad todavía: primero la forma correcta. Lleva toalla y termo de agua."}
+]},
+
+/* ---------- EXPRESIÓN ARTÍSTICA / ECA · martes 28 julio ---------- */
+eca:{n:"Expresión Artística (ECA)",c:"#8E44AD",items:[
+ {t:"mc",q:"¿Qué significan las siglas ECA?",
+  o:["Educación Cultural y Artística","Expresión Corporal Aplicada","Estudio de Creación Artística"],a:0},
+ {t:"mc",q:"Según su POSICIÓN, las líneas se clasifican en…",
+  o:["Horizontales, verticales e inclinadas","Rectas y curvas","Paralelas y perpendiculares"],a:0},
+ {t:"mc",q:"Según su FORMA, ¿cuál de estas es una clasificación válida?",
+  o:["Recta, curva, quebrada, ondulada, mixta y espiral","Horizontal y vertical","Convergente y divergente"],a:0},
+ {t:"mc",q:"Según su RELACIÓN, dos líneas que se cruzan formando 90° son…",
+  o:["Perpendiculares","Paralelas","Divergentes"],a:0},
+ {t:"mc",q:"Dos líneas que nunca se cruzan y mantienen siempre la misma distancia son…",
+  o:["Paralelas","Secantes","Convergentes"],a:0},
+ {t:"mc",q:"Líneas que se van acercando hasta encontrarse en un punto son…",
+  o:["Convergentes","Divergentes","Paralelas"],a:0,
+  e:"Las divergentes hacen lo contrario: parten de un punto y se separan."},
+ {t:"mc",q:"¿Qué es un segmento de línea?",
+  o:["La porción de recta comprendida entre dos puntos","Una línea infinita","Una línea curva cerrada"],a:0},
+ {t:"rec",q:"Nombra tres técnicas de sombreado con lápiz.",
+  r:"Tramado (líneas paralelas), tramado cruzado, puntillismo y degradado o difuminado."},
+ {t:"tarea",q:"Práctica de trazos",
+  d:"Llena una hoja de dibujo: una franja de cada tipo de línea (recta, curva, quebrada, ondulada, espiral) y un ejercicio de sombreado con degradado de claro a oscuro."}
+]},
+
+/* ---------- SCIENCE · martes 28 julio ---------- */
+science:{n:"Science",c:"#00897B",items:[
+ {t:"mc",q:"Which of these is a property you can OBSERVE without tools?",
+  o:["Color and texture","Mass in grams","Volume in millilitres"],a:0,
+  e:"Observed properties use the senses; measured properties need instruments."},
+ {t:"mc",q:"What does solubility mean?",
+  o:["The ability of a substance to dissolve in another","How heavy a substance is","How fast a substance melts"],a:0},
+ {t:"mc",q:"In salt water, the salt is the…",
+  o:["Solute","Solvent","Mixture"],a:0,
+  e:"The solute dissolves; the solvent (water) does the dissolving."},
+ {t:"mc",q:"An atom is…",
+  o:["The smallest unit of an element","A group of molecules","A type of mixture"],a:0},
+ {t:"mc",q:"A molecule is formed when…",
+  o:["Two or more atoms join together","An atom is cut in half","A solid becomes a liquid"],a:0},
+ {t:"mc",q:"Which state of matter has a definite volume but takes the shape of its container?",
+  o:["Liquid","Solid","Gas"],a:0},
+ {t:"mc",q:"A gas has…",
+  o:["No definite shape and no definite volume","Definite shape and volume","Definite shape only"],a:0},
+ {t:"mc",q:"Mass measures…",
+  o:["The amount of matter in an object","The space an object takes up","The temperature of an object"],a:0},
+ {t:"mc",q:"How can you find the volume of an irregular rock?",
+  o:["By water displacement in a graduated cylinder","By weighing it on a balance","By measuring its colour"],a:0},
+ {t:"mc",q:"Melting ice is a…",
+  o:["Physical change","Chemical change","Nuclear change"],a:0,
+  e:"No new substance forms: it is still water."},
+ {t:"mc",q:"Which one is a CHEMICAL change?",
+  o:["Burning wood","Cutting paper","Dissolving sugar"],a:0},
+ {t:"mc",q:"Which is evidence that a chemical change happened?",
+  o:["Bubbles of a new gas, colour change or a precipitate","The object gets smaller","The object changes shape"],a:0},
+ {t:"mc",q:"A solution is…",
+  o:["A mixture where one substance dissolves evenly in another","Any two things placed together","A pure element"],a:0},
+ {t:"mc",q:"Sand and water form a…",
+  o:["Heterogeneous mixture","Solution","Compound"],a:0},
+ {t:"mc",q:"How do you separate salt from salt water?",
+  o:["Evaporation","Filtration","Using a magnet"],a:0},
+ {t:"mc",q:"How do you separate sand from water?",
+  o:["Filtration","Evaporation","Distillation"],a:0},
+ {t:"rec",q:"Explain the difference between mass and volume, with an example.",
+  r:"Mass is the amount of matter (measured in grams or kilograms with a balance). Volume is the space it occupies (measured in mL or cm³). A kilogram of feathers and a kilogram of iron have the same mass but very different volumes."}
+]},
+
+/* ---------- LANGUAGE ARTS · miércoles 29 julio ---------- */
+languagearts:{n:"Language Arts",c:"#0F8FA8",items:[
+ {t:"mc",q:"'What is she LIKE?' asks about…",
+  o:["Her personality","Her appearance","Her hobbies"],a:0,
+  e:"What does she LOOK like? = appearance. What does she LIKE? = preferences."},
+ {t:"mc",q:"'What does he LOOK like?' — correct answer:",
+  o:["He is tall and has curly hair","He is very friendly","He likes football"],a:0},
+ {t:"mc",q:"Reported speech: \"I am tired,\" she said. →",
+  o:["She said she was tired","She said she is tired","She said I am tired"],a:0,
+  e:"Present simple moves back to past simple."},
+ {t:"mc",q:"Reported speech: \"I will call you,\" he said. →",
+  o:["He said he would call me","He said he will call me","He said he called me"],a:0},
+ {t:"mc",q:"Reported speech: \"We can swim,\" they said. →",
+  o:["They said they could swim","They said they can swim","They said they swam"],a:0},
+ {t:"mc",q:"Reported question: \"Where do you live?\" he asked. →",
+  o:["He asked where I lived","He asked where did I live","He asked where do I live?"],a:0,
+  e:"In reported questions there is no auxiliary and no question mark: normal word order."},
+ {t:"mc",q:"Reported question: \"Are you ready?\" she asked. →",
+  o:["She asked if I was ready","She asked was I ready","She asked if I am ready"],a:0},
+ {t:"mc",q:"Relative clause: The man ___ lives next door is a doctor.",
+  o:["who","which","where"],a:0},
+ {t:"mc",q:"Relative clause: This is the book ___ I bought yesterday.",
+  o:["which","who","whose"],a:0},
+ {t:"mc",q:"Relative clause: That is the school ___ my sister studies.",
+  o:["where","which","when"],a:0},
+ {t:"mc",q:"Relative clause: She is the girl ___ father is a pilot.",
+  o:["whose","who's","which"],a:0},
+ {t:"mc",q:"'Used to' — correct negative form:",
+  o:["I didn't use to play tennis","I didn't used to play tennis","I not used to play tennis"],a:0,
+  e:"In negatives and questions it loses the -d: didn't USE to."},
+ {t:"mc",q:"'Used to' expresses…",
+  o:["A past habit that is no longer true","A present routine","A future plan"],a:0},
+ {t:"mc",q:"Obligation: In this school you ___ wear a uniform. It is a rule.",
+  o:["have to","don't have to","shouldn't"],a:0},
+ {t:"mc",q:"'You don't have to come' means…",
+  o:["It is not necessary to come","It is forbidden to come","You must come"],a:0},
+ {t:"mc",q:"'You mustn't touch that' means…",
+  o:["It is prohibited","It is optional","It is recommended"],a:0},
+ {t:"mc",q:"Advice: You look tired. You ___ go to bed earlier.",
+  o:["should","must","don't have to"],a:0},
+ {t:"mc",q:"Polite request: ___ you help me with this box, please?",
+  o:["Could","Must","Should"],a:0},
+ {t:"rec",q:"Say the difference between MUST and HAVE TO in one sentence.",
+  r:"Both express obligation. MUST usually comes from the speaker (a personal or internal obligation); HAVE TO usually comes from an external rule or circumstance."}
+]},
+
+/* ---------- MATEMÁTICA · jueves 30 julio ---------- */
+matematica:{n:"Matemática",c:"#C2185B",items:[
+ {t:"mc",q:"¿Cuántos centímetros cuadrados tiene 1 m²?",
+  o:["10 000 cm²","100 cm²","1 000 cm²"],a:0,
+  e:"1 m = 100 cm, entonces 1 m² = 100 × 100 = 10 000 cm². En superficie se avanza de 100 en 100."},
+ {t:"mc",q:"5 m² equivalen a…",
+  o:["500 dm²","50 dm²","5 000 dm²"],a:0,
+  e:"1 m² = 100 dm², entonces 5 × 100 = 500 dm²."},
+ {t:"mc",q:"Un terreno mide 12 m de largo por 8 m de ancho. ¿Cuál es su superficie?",
+  o:["96 m²","40 m²","20 m²"],a:0},
+ {t:"mc",q:"3,5 km expresados en metros son…",
+  o:["3 500 m","350 m","35 000 m"],a:0},
+ {t:"mc",q:"250 cm expresados en metros son…",
+  o:["2,5 m","25 m","0,25 m"],a:0},
+ {t:"mc",q:"2,4 kg expresados en gramos son…",
+  o:["2 400 g","240 g","24 000 g"],a:0},
+ {t:"mc",q:"3 500 g expresados en kilogramos son…",
+  o:["3,5 kg","35 kg","0,35 kg"],a:0},
+ {t:"mc",q:"2 litros equivalen a…",
+  o:["2 000 mL","200 mL","20 mL"],a:0},
+ {t:"mc",q:"750 mL expresados en litros son…",
+  o:["0,75 L","7,5 L","75 L"],a:0},
+ {t:"mc",q:"El 25% de 80 es…",
+  o:["20","25","16"],a:0,
+  e:"El 25% es la cuarta parte: 80 ÷ 4 = 20."},
+ {t:"mc",q:"Un artículo cuesta $200 sin IVA. Con IVA del 15%, ¿cuánto se paga?",
+  o:["$230","$215","$260"],a:0,
+  e:"IVA = 200 × 0,15 = 30. Total = 200 + 30 = 230."},
+ {t:"mc",q:"Una camiseta de $45 tiene 20% de descuento. ¿Cuánto se paga?",
+  o:["$36","$25","$9"],a:0,
+  e:"Descuento = 45 × 0,20 = 9. Precio final = 45 − 9 = 36."},
+ {t:"mc",q:"Deposito $500 al 10% de interés simple anual. ¿Cuánto interés gano en 2 años?",
+  o:["$100","$50","$110"],a:0,
+  e:"I = C × i × t = 500 × 0,10 × 2 = 100."},
+ {t:"mc",q:"Al lanzar un dado, ¿cuál es la probabilidad de obtener un número par?",
+  o:["1/2","1/3","2/6 distinto de 1/3"],a:0,
+  e:"Casos favorables 2, 4 y 6 sobre 6 posibles: 3/6 = 1/2."},
+ {t:"mc",q:"En una bolsa hay 3 bolas rojas y 2 azules. ¿Probabilidad de sacar una roja?",
+  o:["3/5","2/5","1/3"],a:0},
+ {t:"mc",q:"Al lanzar una moneda dos veces, ¿probabilidad de obtener dos caras?",
+  o:["1/4","1/2","1/3"],a:0,
+  e:"Casos posibles: CC, CS, SC, SS. Solo uno cumple."},
+ {t:"mc",q:"Resuelve: 8 + 2 × 5",
+  o:["18","50","20"],a:0,
+  e:"Primero la multiplicación, después la suma."},
+ {t:"mc",q:"Resuelve: (8 + 2) × 5",
+  o:["50","18","40"],a:0},
+ {t:"mc",q:"Resuelve: 20 − 4 × 3 + 6 ÷ 2",
+  o:["11","27","5"],a:0,
+  e:"20 − 12 + 3 = 11. Multiplicación y división primero, de izquierda a derecha."},
+ {t:"mc",q:"Resuelve: 2³ + √16",
+  o:["12","10","20"],a:0,
+  e:"8 + 4 = 12."},
+ {t:"mc",q:"Propiedad de potencias: 2³ · 2² =",
+  o:["2⁵ = 32","2⁶ = 64","4⁵"],a:0,
+  e:"Misma base en multiplicación: se SUMAN los exponentes."},
+ {t:"mc",q:"Propiedad de potencias: 5⁴ ÷ 5² =",
+  o:["5² = 25","5⁶","5⁸"],a:0,
+  e:"Misma base en división: se RESTAN los exponentes."},
+ {t:"mc",q:"Propiedad de potencias: (2³)² =",
+  o:["2⁶ = 64","2⁵ = 32","2⁹"],a:0,
+  e:"Potencia de una potencia: se MULTIPLICAN los exponentes."},
+ {t:"mc",q:"Todo número distinto de cero elevado a la 0 es…",
+  o:["1","0","El mismo número"],a:0},
+ {t:"rec",q:"Escribe de memoria el orden de las operaciones combinadas.",
+  r:"1) Paréntesis. 2) Potencias y raíces. 3) Multiplicaciones y divisiones, de izquierda a derecha. 4) Sumas y restas, de izquierda a derecha."},
+ {t:"tarea",q:"Ejercicios propuestos",
+  d:"Resuelve en el cuaderno cinco ejercicios de operaciones combinadas y cinco de porcentaje del texto de trabajo, editorial Zambrano. Revisa el documento EJERCICIOS PRÁCTICOS 1P 7MO en Moodle."}
+]},
+
+/* ---------- LENGUA Y LITERATURA · viernes 31 julio ---------- */
+lengua:{n:"Lengua y Literatura",c:"#1F4E9C",items:[
+ {t:"mc",q:"¿Cuándo se usa el punto y coma en una enumeración?",
+  o:["Cuando los elementos ya llevan comas dentro","Siempre que haya tres o más elementos","Nunca en enumeraciones"],a:0,
+  e:"Ejemplo: Compré manzanas, peras y uvas; carne, pollo y pescado; y pan."},
+ {t:"mc",q:"¿Qué signo va antes de 'sin embargo' cuando une dos oraciones largas?",
+  o:["Punto y coma","Dos puntos","Ningún signo"],a:0},
+ {t:"mc",q:"El punto y coma marca una pausa…",
+  o:["Mayor que la coma y menor que el punto","Menor que la coma","Igual que el punto"],a:0},
+ {t:"mc",q:"La rima CONSONANTE se produce cuando…",
+  o:["Coinciden vocales y consonantes desde la última vocal tónica","Coinciden solo las vocales","No coincide ningún sonido"],a:0},
+ {t:"mc",q:"'Camino / vecino' es una rima…",
+  o:["Consonante","Asonante","Libre"],a:0},
+ {t:"mc",q:"'Sombra / rosa' es una rima…",
+  o:["Asonante","Consonante","No hay rima"],a:0,
+  e:"Solo coinciden las vocales o-a; las consonantes son distintas."},
+ {t:"mc",q:"Cada línea de un poema se llama…",
+  o:["Verso","Estrofa","Párrafo"],a:0},
+ {t:"mc",q:"Un conjunto de versos agrupados se llama…",
+  o:["Estrofa","Verso","Rima"],a:0},
+ {t:"mc",q:"¿Cuáles son los tres modos del verbo?",
+  o:["Indicativo, subjuntivo e imperativo","Presente, pasado y futuro","Singular, plural y neutro"],a:0},
+ {t:"mc",q:"'Ojalá llueva mañana' está en modo…",
+  o:["Subjuntivo","Indicativo","Imperativo"],a:0,
+  e:"El subjuntivo expresa deseo, duda o posibilidad."},
+ {t:"mc",q:"'Cierra la puerta' está en modo…",
+  o:["Imperativo","Indicativo","Subjuntivo"],a:0},
+ {t:"mc",q:"'Ayer estudié dos horas' está en modo…",
+  o:["Indicativo","Subjuntivo","Imperativo"],a:0,
+  e:"El indicativo expresa hechos reales."},
+ {t:"mc",q:"El modo que expresa una orden o un pedido es el…",
+  o:["Imperativo","Indicativo","Subjuntivo"],a:0},
+ {t:"mc",q:"¿Qué es un dialecto?",
+  o:["La variedad de una lengua propia de una región o grupo","Un idioma completamente distinto","Una forma incorrecta de hablar"],a:0,
+  e:"Ningún dialecto es mejor ni peor que otro: son variedades legítimas."},
+ {t:"rec",q:"Menciona diferencias entre el habla de la Costa y la de la Sierra en Ecuador.",
+  r:"En la Costa se tiende a aspirar o perder la 's' final y el habla es más rápida. En la Sierra se pronuncia con más fuerza la 's' final y aparece el zheísmo quiteño. Ambas incorporan quichuismos como 'ñaño', 'guagua' o 'achachay'."},
+ {t:"mc",q:"El adverbio modifica a…",
+  o:["Un verbo, un adjetivo u otro adverbio","Solo a los sustantivos","Solo a los artículos"],a:0},
+ {t:"mc",q:"En 'Ella canta bellamente', el adverbio es de…",
+  o:["Modo","Tiempo","Lugar"],a:0},
+ {t:"mc",q:"En 'Llegaré mañana', el adverbio es de…",
+  o:["Tiempo","Modo","Cantidad"],a:0},
+ {t:"mc",q:"En 'Vive lejos', el adverbio es de…",
+  o:["Lugar","Tiempo","Afirmación"],a:0},
+ {t:"mc",q:"¿Cuál es un adverbio de cantidad?",
+  o:["Demasiado","Aquí","Nunca"],a:0},
+ {t:"mc",q:"¿Cuál es un adverbio de negación?",
+  o:["Tampoco","Quizás","Muy"],a:0},
+ {t:"mc",q:"Las palabras terminadas en -aje y -eje se escriben con…",
+  o:["j","g","Ambas indistintamente"],a:0,
+  e:"Garaje, viaje, mensaje, coraje, hereje. Excepciones: ambages, enálage."},
+ {t:"mc",q:"¿Cuál está bien escrita?",
+  o:["Mensaje","Mensage","Menzaje"],a:0},
+ {t:"mc",q:"Los pretéritos 'dijo', 'condujo' y 'trajo' se escriben con j porque…",
+  o:["Los verbos irregulares terminados en -ducir y decir, traer forman su pretérito con j","Llevan tilde","Empiezan con consonante"],a:0},
+ {t:"mc",q:"¿Cuál está bien escrita?",
+  o:["Tradujo","Traduggo","Traducjo"],a:0},
+ {t:"tarea",q:"Repaso del libro",
+  d:"Lee las páginas 48-50 (punto y coma), 56-59 (poesía), 42-43 (modos y tiempos), 68-71 (dialectos), 88-90 (adverbios) y 94-96 (uso de la j). Revisa además el Genially de la Poesía de la semana 7."}
+]},
+
+/* ---------- FRANCÉS · viernes 31 julio ---------- */
+frances:{n:"Francés",c:"#3949AB",items:[
+ {t:"mc",q:"'Tu viens d'où?' — la réponse correcte est…",
+  o:["Je viens de l'Équateur","J'ai douze ans","Je m'appelle Paul"],a:0},
+ {t:"mc",q:"'Quelle est ta nationalité?' — réponse d'un garçon équatorien:",
+  o:["Je suis équatorien","Je suis équatorienne","Je suis l'Équateur"],a:0,
+  e:"Au féminin: équatorienne."},
+ {t:"mc",q:"'C'est quand ton anniversaire?' — réponse correcte:",
+  o:["Mon anniversaire, c'est le 12 mai","J'ai onze ans","Je viens de Guayaquil"],a:0},
+ {t:"mc",q:"'Quel est ton caractère?' — réponse correcte:",
+  o:["Je suis sympathique et un peu timide","Je suis grand et brun","J'habite à Guayaquil"],a:0},
+ {t:"mc",q:"Le frère de ma mère, c'est mon…",
+  o:["oncle","cousin","neveu"],a:0},
+ {t:"mc",q:"La fille de mon oncle, c'est ma…",
+  o:["cousine","tante","sœur"],a:0},
+ {t:"mc",q:"Une personne qui soigne les malades est…",
+  o:["un médecin","un professeur","un boulanger"],a:0},
+ {t:"mc",q:"Qui enseigne à l'école?",
+  o:["Le professeur","Le pompier","L'avocat"],a:0},
+ {t:"mc",q:"'Le chien' en espagnol c'est…",
+  o:["el perro","el gato","el caballo"],a:0},
+ {t:"mc",q:"Comment dit-on 'caballo' en français?",
+  o:["Le cheval","Le poisson","L'oiseau"],a:0},
+ {t:"mc",q:"Verbe ÊTRE: nous ___",
+  o:["sommes","êtes","sont"],a:0},
+ {t:"mc",q:"Verbe ÊTRE: vous ___",
+  o:["êtes","sommes","es"],a:0},
+ {t:"mc",q:"Verbe VENIR: je ___",
+  o:["viens","viennent","venons"],a:0},
+ {t:"mc",q:"Verbe VENIR: ils ___",
+  o:["viennent","venez","vient"],a:0},
+ {t:"mc",q:"Verbe VOULOIR: tu ___",
+  o:["veux","veut","voulons"],a:0},
+ {t:"mc",q:"Verbe VOULOIR: nous ___",
+  o:["voulons","voulez","veulent"],a:0},
+ {t:"mc",q:"Verbe SAVOIR: il ___",
+  o:["sait","sais","savons"],a:0},
+ {t:"mc",q:"Verbe SAVOIR: vous ___",
+  o:["savez","savons","savent"],a:0},
+ {t:"rec",q:"Conjugue ÊTRE au présent, les six personnes.",
+  r:"Je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont."},
+ {t:"rec",q:"Production orale: réponds aux quatre questions de la fiche.",
+  r:"Comment tu t'appelles? → Je m'appelle… · Comment ça va? → Ça va bien, merci. · Tu es un garçon ou une fille? → Je suis un garçon. · Quelle est ta nationalité? → Je suis équatorien."},
+ {t:"tarea",q:"Cahier d'activités",
+  d:"Repasa los ejercicios de las páginas 4 a 19 del cahier y las páginas 11, 13, 15, 21 y 23 del libro Sésame!"}
+]},
+
+/* ---------- ESTUDIOS SOCIALES · lunes 3 agosto ---------- */
+sociales:{n:"Estudios Sociales",c:"#F26522",items:[
+ {t:"mc",q:"¿Qué significa la palabra BOOM aplicada a la economía?",
+  o:["Un auge o crecimiento rápido y repentino","Una crisis profunda","Un acuerdo comercial"],a:0},
+ {t:"rec",q:"¿Cuáles fueron los factores EXTERNOS del auge bananero ecuatoriano?",
+  r:"Las plantaciones de Centroamérica quedaron afectadas por plagas como el mal de Panamá y la sigatoka, y por huracanes. Además, tras la Segunda Guerra Mundial creció la demanda de banano en Estados Unidos y Europa, y Ecuador quedó como proveedor disponible."},
+ {t:"rec",q:"¿Cuáles fueron los factores INTERNOS del auge bananero?",
+  r:"Tierras aptas y libres de plagas en la Costa, clima favorable, mano de obra disponible, y apoyo del Estado con créditos, carreteras y obras portuarias durante el gobierno de Galo Plaza."},
+ {t:"rec",q:"Menciona tres consecuencias del auge bananero.",
+  r:"Crecimiento económico y de las exportaciones; migración de la Sierra hacia la Costa; crecimiento de ciudades como Guayaquil, Machala y Quevedo; construcción de carreteras y puertos; aparición de una clase media; mayor estabilidad política en esos años."},
+ {t:"rec",q:"¿Por qué disminuyó la venta de banano ecuatoriano?",
+  r:"Centroamérica recuperó sus plantaciones y volvió a competir, aparecieron plagas y problemas de calidad, cayeron los precios internacionales y los costos de transporte pesaron sobre el productor."},
+ {t:"mc",q:"¿Qué productos exportaba principalmente Ecuador hasta los años 70?",
+  o:["Cacao, banano y café","Petróleo y flores","Camarón y atún"],a:0,
+  e:"Fueron los llamados ciclos agroexportadores, antes del ciclo petrolero."},
+ {t:"mc",q:"¿En qué año se realizó la primera exportación de petróleo del Oriente ecuatoriano?",
+  o:["1972","1967","1980"],a:0,
+  e:"El campo fue descubierto en 1967 en Lago Agrio, Amazonía, por el consorcio Texaco-Gulf; la primera exportación salió en 1972."},
+ {t:"mc",q:"¿Dónde se descubrió el petróleo que dio inicio al boom petrolero?",
+  o:["En Lago Agrio, en la Amazonía","En la península de Santa Elena","En el Golfo de Guayaquil"],a:0},
+ {t:"rec",q:"¿Qué le ofrecieron los bancos extranjeros a Ecuador durante el boom petrolero?",
+  r:"Préstamos y créditos abundantes y fáciles, respaldados por los ingresos futuros del petróleo. Eso disparó el endeudamiento externo, que estalló como crisis en los años 80."},
+ {t:"mc",q:"El Pacto Andino se creó con el Acuerdo de Cartagena en…",
+  o:["1969","1948","1979"],a:0},
+ {t:"rec",q:"Escribe uno de los objetivos del Pacto Andino.",
+  r:"Promover el desarrollo equilibrado y armónico de los países miembros; acelerar el crecimiento mediante la integración económica; ampliar el mercado regional y mejorar el nivel de vida de sus habitantes."},
+ {t:"mc",q:"¿Cuál es la región del Ecuador con MÁS habitantes?",
+  o:["La Costa","La Amazonía","La región Insular"],a:0,
+  e:"La menos poblada es la Insular (Galápagos); entre las continentales, la Amazonía."},
+ {t:"rec",q:"¿Qué cambios vivió Ecuador entre 1960 y 1970?",
+  r:"Crecimiento de las ciudades y migración del campo a la ciudad, reforma agraria, ampliación de la educación, aparición de la televisión y la radio como medios masivos, y el paso del modelo agroexportador al inicio del ciclo petrolero."},
+ {t:"rec",q:"¿Qué tecnologías culturales aparecieron o se masificaron en los años 60?",
+  r:"La televisión, la radio transistorizada, el cine y el disco de vinilo, que transformaron la manera de informarse y de consumir música."},
+ {t:"mc",q:"Tras el gobierno de Rodríguez Lara asumió el poder…",
+  o:["Un triunvirato militar llamado Consejo Supremo de Gobierno","Un presidente electo en las urnas","Una asamblea constituyente"],a:0,
+  e:"Fue integrado por representantes de las tres ramas de las Fuerzas Armadas, en 1976."},
+ {t:"mc",q:"¿Qué significan las siglas FUT?",
+  o:["Frente Unitario de Trabajadores","Federación Única de Transportistas","Fondo Unido del Trabajo"],a:0},
+ {t:"mc",q:"¿Qué significan las siglas FEUE?",
+  o:["Federación de Estudiantes Universitarios del Ecuador","Frente Estudiantil Unido del Ecuador","Federación Ecuatoriana de Unidades Educativas"],a:0},
+ {t:"mc",q:"¿Cómo se llamó la década de 1980 en América Latina?",
+  o:["La década perdida","La década dorada","La década del boom"],a:0,
+  e:"Se la llamó así porque el crecimiento se estancó y el ingreso por habitante retrocedió."},
+ {t:"rec",q:"¿Cuál fue la causa más importante de la crisis económica de los años 80?",
+  r:"La crisis de la deuda externa: los créditos tomados en los 70 se volvieron impagables cuando subieron las tasas de interés internacionales y cayó el precio del petróleo. En Ecuador se sumaron el fenómeno de El Niño de 1982-83 y el terremoto de 1987, que rompió el oleoducto."},
+ {t:"rec",q:"¿Qué aumentó y qué disminuyó durante la crisis de 1980?",
+  r:"Aumentaron la deuda externa, la inflación, el desempleo, la pobreza y la migración. Disminuyeron el ingreso por habitante, el gasto social, la inversión pública y el poder adquisitivo del salario."},
+ {t:"mc",q:"¿Qué es la deuda externa?",
+  o:["Lo que un país debe a bancos, organismos u otros gobiernos del exterior","Los impuestos que cobra el Estado","El dinero que circula en un país"],a:0},
+ {t:"rec",q:"Diferencia entre liberalismo y neoliberalismo.",
+  r:"El liberalismo clásico nació en los siglos XVIII y XIX y defendía las libertades individuales, el libre mercado y un Estado limitado. El neoliberalismo surge en el siglo XX, sobre todo desde los años 70 y 80, y retoma esas ideas proponiendo privatizaciones, desregulación, apertura comercial y reducción del gasto público."},
+ {t:"mc",q:"¿A qué se llama migración?",
+  o:["Al desplazamiento de personas de un lugar a otro para establecerse","Al viaje de turismo","Al censo de población"],a:0,
+  e:"Emigrar es salir del lugar de origen; inmigrar es llegar a otro lugar."},
+ {t:"rec",q:"Menciona causas y consecuencias de la migración.",
+  r:"Causas: falta de empleo, crisis económica, búsqueda de mejores ingresos y educación, violencia o desastres naturales. Consecuencias: separación familiar, envío de remesas, pérdida de mano de obra en el lugar de origen, y desafíos de integración en el lugar de destino."},
+ {t:"rec",q:"¿Qué clases de migración existen?",
+  r:"Por el destino: interna (dentro del país) y externa o internacional. Por la duración: temporal y permanente. Por la voluntad: voluntaria y forzada. Confirma con tu carpeta cuál clasificación pidió la profesora."},
+ {t:"rec",q:"Nombra presidentes que representaron a Ecuador a inicios del siglo XX.",
+  r:"Eloy Alfaro, líder de la Revolución Liberal, con la separación Iglesia-Estado, el laicismo y el ferrocarril. También Leónidas Plaza y Lizardo García. Repasa las características de cada uno en tu carpeta de apoyo."},
+ {t:"rec",q:"Nombra presidentes de Ecuador a inicios del siglo XXI.",
+  r:"Gustavo Noboa, Lucio Gutiérrez, Alfredo Palacio, Rafael Correa, Lenín Moreno, Guillermo Lasso y Daniel Noboa. Repasa en tu carpeta las características que la profesora asignó a cada período."},
+ {t:"rec",q:"¿Por qué se dieron conflictos entre países alrededor de 1960?",
+  r:"Esta pregunta depende de lo trabajado en clase. Revisa tu carpeta de apoyo: en el caso ecuatoriano se relaciona con el conflicto limítrofe con el Perú y con el Protocolo de Río de Janeiro. Si no lo tienes claro, pregúntale a la profesora antes del examen."}
+]},
+
+/* ---------- MUSIC · lunes 3 agosto ---------- */
+music:{n:"Music",c:"#7A4FBF",items:[
+ {t:"mc",q:"¿Cuántos tiempos dura una redonda en compás de 4/4?",
+  o:["4 tiempos","2 tiempos","1 tiempo"],a:0,
+  e:"Redonda 4, blanca 2, negra 1, corchea ½, semicorchea ¼."},
+ {t:"mc",q:"¿Cuántas negras equivalen a una blanca?",
+  o:["2","4","1"],a:0},
+ {t:"mc",q:"¿Cuántas corcheas caben en una negra?",
+  o:["2","4","1"],a:0},
+ {t:"mc",q:"Las líneas adicionales que se escriben fuera del pentagrama se llaman…",
+  o:["Líneas adicionales o ledger lines","Ligaduras","Barras de compás"],a:0},
+ {t:"mc",q:"En clave de sol, las notas de las líneas del pentagrama, de abajo hacia arriba, son:",
+  o:["Mi, sol, si, re, fa","Fa, la, do, mi","Do, re, mi, fa, sol"],a:0},
+ {t:"mc",q:"En clave de sol, las notas de los espacios, de abajo hacia arriba, son:",
+  o:["Fa, la, do, mi","Mi, sol, si, re","Sol, si, re, fa"],a:0},
+ {t:"mc",q:"El sanjuanito es un ritmo…",
+  o:["Alegre, de raíz indígena andina, muy bailable","Lento y melancólico en 3/4","De origen caribeño"],a:0},
+ {t:"mc",q:"El pasillo se caracteriza por ser…",
+  o:["Lento y sentimental, considerado género nacional del Ecuador","Rápido y festivo","Un ritmo de origen brasileño"],a:0},
+ {t:"rec",q:"Nombra compositores o intérpretes ecuatorianos representativos.",
+  r:"Julio Jaramillo, intérprete emblemático del pasillo; Carlota Jaramillo, la reina de la canción nacional; Luis Humberto Salgado y Gerardo Guevara en la música académica; Segundo Cueva Celi entre los compositores lojanos."},
+ {t:"mc",q:"El período Barroco corresponde aproximadamente a…",
+  o:["1600 a 1750","1750 a 1820","1820 a 1900"],a:0,
+  e:"Compositores: Bach, Vivaldi, Händel."},
+ {t:"mc",q:"Mozart y Haydn pertenecen al período…",
+  o:["Clásico","Barroco","Romántico"],a:0},
+ {t:"mc",q:"Chopin y Tchaikovsky pertenecen al período…",
+  o:["Romántico","Barroco","Clásico"],a:0},
+ {t:"mc",q:"¿Cuál de estos géneros NO corresponde a la lista de expresión cultural del temario?",
+  o:["Ópera barroca","Folk","Jazz"],a:0,
+  e:"El temario menciona folk, jazz, rock y latin pop."},
+ {t:"mc",q:"La escala menor suele percibirse como…",
+  o:["Más triste o melancólica que la mayor","Más alegre que la mayor","Idéntica a la mayor"],a:0},
+ {t:"mc",q:"¿Cuál es la diferencia entre pulso y ritmo?",
+  o:["El pulso es constante; el ritmo cambia con la melodía","Son sinónimos","El ritmo es constante y el pulso cambia"],a:0},
+ {t:"tarea",q:"Práctica activa",
+  d:"Entra a los recursos de Wordwall y Kahoot que están en el temario: ledger lines, music notes, pitch game y music genres. Además, escucha un sanjuanito y un pasillo seguidos e identifica la diferencia de velocidad y de ánimo."}
+]},
+
+/* ---------- DESARROLLO DEL PENSAMIENTO · martes 4 agosto ---------- */
+pensamiento:{n:"Desarrollo del Pensamiento",c:"#546E7A",items:[
+ {t:"mc",q:"¿Qué es la ATENCIÓN?",
+  o:["La capacidad de dirigir los sentidos hacia un estímulo determinado","La capacidad de recordar hechos pasados","La habilidad de resolver cálculos"],a:0},
+ {t:"mc",q:"¿Qué es la CONCENTRACIÓN?",
+  o:["Mantener la atención en una sola tarea durante un tiempo, sin distraerse","Prestar atención a varias cosas a la vez","Memorizar una lista"],a:0},
+ {t:"mc",q:"¿Qué significa CLASIFICAR?",
+  o:["Agrupar elementos según una o varias características comunes","Ordenar de menor a mayor únicamente","Contar los elementos"],a:0},
+ {t:"mc",q:"¿Qué significa OBSERVAR?",
+  o:["Examinar con atención para identificar características y detalles","Mirar de forma rápida y casual","Copiar un modelo"],a:0},
+ {t:"mc",q:"En el juego de Shanghái, ¿cuál palito se levanta primero?",
+  o:["El que está encima de todos, sin tocar ninguno debajo","El más largo","El del centro del montón"],a:0,
+  e:"La regla es no mover los que están debajo: se va de arriba hacia abajo."},
+ {t:"mc",q:"En la rosa de los vientos, entre el Norte y el Este está el…",
+  o:["Noreste","Noroeste","Sureste"],a:0},
+ {t:"mc",q:"Si miras hacia el Norte, ¿qué punto cardinal queda a tu derecha?",
+  o:["El Este","El Oeste","El Sur"],a:0},
+ {t:"mc",q:"Los cuatro puntos cardinales son…",
+  o:["Norte, Sur, Este y Oeste","Norte, Sur, Noreste y Suroeste","Arriba, abajo, derecha e izquierda"],a:0},
+ {t:"mc",q:"Los cuatro puntos colaterales son…",
+  o:["Noreste, Noroeste, Sureste y Suroeste","Norte, Sur, Este y Oeste","Centro, borde, arriba y abajo"],a:0},
+ {t:"mc",q:"Si giras una figura 90° en el sentido de las agujas del reloj, lo que estaba arriba queda…",
+  o:["A la derecha","A la izquierda","Abajo"],a:0},
+ {t:"mc",q:"Un giro de 180° deja la figura…",
+  o:["Invertida, de cabeza respecto a la original","Igual que la original","Girada un cuarto de vuelta"],a:0},
+ {t:"rec",q:"¿Qué estrategia usas para resolver un ejercicio de atención y concentración visual?",
+  r:"Recorrer la imagen de forma ordenada, por ejemplo de izquierda a derecha y de arriba abajo, comparando una característica a la vez en lugar de mirar todo al mismo tiempo. Marcar lo ya revisado evita repetir y perder el hilo."},
+ {t:"tarea",q:"Talleres del libro",
+  d:"Resuelve dos talleres de Inteligencia estratégica 6, cronometrándote. Anota cuánto tardaste. En el examen la velocidad importa tanto como el acierto."}
+]},
+
+/* ---------- DIGITAL SKILLS · martes 4 agosto ---------- */
+digital:{n:"Digital Skills",c:"#00838F",items:[
+ {t:"mc",q:"What is acceleration?",
+  o:["The increase of speed over time","The decrease of speed over time","Moving at a constant speed"],a:0,
+  e:"Deceleration is the opposite: speed decreases."},
+ {t:"mc",q:"In the robot's motor values, a NEGATIVE value means…",
+  o:["The robot moves backwards","The robot moves faster","The robot stops"],a:0},
+ {t:"mc",q:"Going UPHILL, the robot needs…",
+  o:["More motor power to overcome gravity","Less motor power","The same power as on flat ground"],a:0},
+ {t:"mc",q:"On a speed-versus-time graph, a flat horizontal line means…",
+  o:["Constant speed","The robot is accelerating","The robot is stopped"],a:0},
+ {t:"mc",q:"What is the difference between mass and weight?",
+  o:["Mass is the amount of matter; weight is the force of gravity on that mass","They are exactly the same","Mass is measured in newtons"],a:0,
+  e:"Your mass is the same on the Moon; your weight is not."},
+ {t:"mc",q:"Weight is measured in…",
+  o:["Newtons","Kilograms","Metres"],a:0},
+ {t:"mc",q:"What does cruise control do?",
+  o:["Keeps the vehicle at a constant speed automatically","Stops the vehicle in an emergency","Turns the wheels"],a:0},
+ {t:"mc",q:"An OPEN loop control system…",
+  o:["Does not use sensor feedback to correct itself","Constantly corrects using sensors","Always stops on time"],a:0},
+ {t:"mc",q:"A CLOSED loop control system…",
+  o:["Uses sensor feedback to adjust its output","Ignores the sensors","Works only downhill"],a:0},
+ {t:"mc",q:"What does a gyro sensor measure?",
+  o:["Rotation and angle of turn","Distance to an obstacle","Colour of the floor"],a:0},
+ {t:"mc",q:"In a PIVOT turn…",
+  o:["One wheel stays still and the other moves","Both wheels turn in opposite directions","Both wheels move forward together"],a:0},
+ {t:"mc",q:"In a point or screw turn…",
+  o:["The wheels turn in opposite directions and the robot spins on its centre","One wheel is stopped","The robot goes straight"],a:0},
+ {t:"mc",q:"To make a right-angle turn, the robot must rotate…",
+  o:["90 degrees","45 degrees","180 degrees"],a:0},
+ {t:"mc",q:"A SHARP curve compared to a smooth curve requires…",
+  o:["A bigger difference in speed between the two wheels","Both wheels at the same speed","Stopping completely"],a:0},
+ {t:"rec",q:"Explain in your own words how a closed loop keeps a constant speed uphill.",
+  r:"The sensor measures the real speed, the controller compares it with the target speed, and if the robot slows down going uphill it increases the motor power until the real speed matches the target again."},
+ {t:"tarea",q:"CoderZ practice",
+  d:"Repite las misiones de Cyber Robotics 102: Plains and Hills, Cruise Control y Dangerous Curves. Revisa las infografías de Moodle antes de empezar."}
+]},
+
+/* ---------- READING AND WRITING · miércoles 5 agosto ---------- */
+readingwriting:{n:"Reading and Writing",c:"#D81B60",items:[
+ {t:"mc",q:"The MAIN IDEA of a text is…",
+  o:["What the whole text is mostly about","The first sentence, always","An interesting detail"],a:0,
+  e:"Supporting details explain or prove the main idea."},
+ {t:"mc",q:"A supporting detail…",
+  o:["Gives facts or examples that explain the main idea","Repeats the title","Is always at the end"],a:0},
+ {t:"mc",q:"Making an INFERENCE means…",
+  o:["Using clues in the text plus what you know to work out something not stated","Copying a sentence from the text","Guessing with no evidence"],a:0},
+ {t:"mc",q:"'Sara slammed the door and threw her bag on the floor.' You can infer that Sara is…",
+  o:["Angry","Sleepy","Hungry"],a:0},
+ {t:"mc",q:"Which words signal SEQUENCE of events?",
+  o:["First, then, next, finally","Because, therefore","Both, however"],a:0},
+ {t:"mc",q:"Which words signal CAUSE AND EFFECT?",
+  o:["Because, so, as a result, therefore","First, next, finally","Also, in addition"],a:0},
+ {t:"mc",q:"Which words signal COMPARE AND CONTRAST?",
+  o:["Both, however, whereas, on the other hand","First, then","Because, so"],a:0},
+ {t:"mc",q:"CONTEXT CLUES help you…",
+  o:["Work out the meaning of an unknown word from the words around it","Find the title","Count the paragraphs"],a:0},
+ {t:"mc",q:"When you describe the STEPS IN A PROCESS, the order must be…",
+  o:["The real order in which they happen","From most to least important","Alphabetical"],a:0},
+ {t:"mc",q:"A biography is…",
+  o:["The story of a real person's life written by someone else","A made-up story","A description of a place"],a:0,
+  e:"An autobiography is written by the person themself."},
+ {t:"mc",q:"A story needs…",
+  o:["A beginning, a middle and an end","Only dialogue","Only a title"],a:0},
+ {t:"mc",q:"What is a graphic organizer used for?",
+  o:["To plan and order your ideas before writing","To decorate the page","To correct spelling"],a:0},
+ {t:"mc",q:"To describe a favourite place you should use…",
+  o:["Sensory details: what you see, hear and smell","Only numbers","Only dialogue"],a:0},
+ {t:"rec",q:"Say the difference between THEME and MAIN IDEA.",
+  r:"The main idea is what the text is about, stated in the text. The theme is the deeper message or lesson behind the story, and it is usually not stated directly."},
+ {t:"tarea",q:"Practise the writing tasks",
+  d:"Write a first draft of one biography and one description of your favourite place. Use a graphic organizer first, then write. Then reread and fix the beginning, middle and end."}
+]},
+
+/* ---------- ANIMACIÓN A LA LECTURA · miércoles 5 agosto ---------- */
+animacion:{n:"Animación a la Lectura",c:"#5D4037",items:[
+ {t:"mc",q:"¿Cuántas sílabas tiene 'murciélago'?",
+  o:["4","3","5"],a:0,e:"mur-cié-la-go."},
+ {t:"mc",q:"¿Cuántas sílabas tiene 'construcción'?",
+  o:["3","4","2"],a:0,e:"cons-truc-ción."},
+ {t:"mc",q:"¿Cuántas sílabas tiene 'aéreo'?",
+  o:["4","3","2"],a:0,e:"a-é-re-o. Hay hiatos, no diptongos."},
+ {t:"mc",q:"¿Cuántas sílabas tiene 'ciudad'?",
+  o:["2","3","1"],a:0,e:"ciu-dad. 'iu' es diptongo y no se separa."},
+ {t:"mc",q:"Un diptongo es…",
+  o:["La unión de dos vocales en una misma sílaba","Dos vocales en sílabas distintas","Una consonante doble"],a:0},
+ {t:"mc",q:"Un hiato es…",
+  o:["Dos vocales seguidas que se separan en sílabas distintas","Dos vocales en la misma sílaba","Una sílaba tónica"],a:0},
+ {t:"mc",q:"¿Qué significa el refrán 'A quien madruga, Dios le ayuda'?",
+  o:["Quien se esfuerza y empieza temprano obtiene mejores resultados","Hay que dormir más","La suerte lo decide todo"],a:0},
+ {t:"mc",q:"¿Qué significa 'No dejes para mañana lo que puedes hacer hoy'?",
+  o:["Hay que evitar postergar las tareas","Hay que trabajar de noche","Conviene planificar el año"],a:0},
+ {t:"mc",q:"¿Qué significa 'Más vale pájaro en mano que cien volando'?",
+  o:["Es preferible lo seguro que se tiene a lo incierto que se promete","Hay que arriesgarlo todo","Los pájaros son valiosos"],a:0},
+ {t:"mc",q:"¿Qué significa 'El que mucho abarca, poco aprieta'?",
+  o:["Querer hacer demasiadas cosas a la vez impide hacerlas bien","Hay que abrazar fuerte","Conviene tener muchos amigos"],a:0},
+ {t:"rec",q:"Lectura comprensiva: ¿qué pasos sigues para responder bien?",
+  r:"Leer el texto completo una primera vez, leer las preguntas, volver al texto a buscar la parte donde está cada respuesta y subrayarla. Nunca responder de memoria sin volver al texto."},
+ {t:"tarea",q:"Dictado de vocabularios",
+  d:"Pídele a alguien que te dicte las palabras de los vocabularios 1, 2, 4, 5, 7 y 8. Escribe cada palabra que falles tres veces."},
+ {t:"tarea",q:"Copia de refranes y oraciones",
+  d:"Copia diez refranes con buena letra y escribe una oración propia con cada uno. Revisa mayúsculas, tildes y punto final."}
+]}
+
+};
+
+/* ============================================================
+   CALENDARIO 7EGB "C" — Horario de Evaluaciones Sumativas
+   Solo las celdas marcadas como EVALUACIÓN
+   ============================================================ */
+const DIAS=[
+ {f:"2026-07-27",d:"Lunes",n:"27",m:"julio"},
+ {f:"2026-07-28",d:"Martes",n:"28",m:"julio"},
+ {f:"2026-07-29",d:"Miércoles",n:"29",m:"julio"},
+ {f:"2026-07-30",d:"Jueves",n:"30",m:"julio"},
+ {f:"2026-07-31",d:"Viernes",n:"31",m:"julio"},
+ {f:"2026-08-03",d:"Lunes",n:"3",m:"agosto"},
+ {f:"2026-08-04",d:"Martes",n:"4",m:"agosto"},
+ {f:"2026-08-05",d:"Miércoles",n:"5",m:"agosto"}
+];
+
+const EXAMENES={
+ "2026-07-27":[{id:"edfisica",h:"07h15"}],
+ "2026-07-28":[{id:"eca",h:"07h15"},{id:"science",h:"09h15"}],
+ "2026-07-29":[{id:"languagearts",h:"07h15"}],
+ "2026-07-30":[{id:"matematica",h:"09h15"}],
+ "2026-07-31":[{id:"lengua",h:"07h15"},{id:"frances",h:"08h15"}],
+ "2026-08-03":[{id:"sociales",h:"07h15"},{id:"music",h:"09h15"}],
+ "2026-08-04":[{id:"pensamiento",h:"07h15"},{id:"digital",h:"09h15"}],
+ "2026-08-05":[{id:"readingwriting",h:"07h15"},{id:"animacion",h:"09h15"}]
+};
+
+/* ============================================================
+   ESTADO Y ALMACENAMIENTO
+   ============================================================ */
+const INTERVALO={1:20*60*1000, 2:24*3600*1000, 3:2*24*3600*1000, 4:4*24*3600*1000};
+let est={};           // {"materia:idx":{c:caja, p:proximaRevision, i:intentos, a:aciertos}}
+let racha={dias:[],min:0};
+const mem={};
+
+async function leer(k,d){
+  try{ if(window.storage){const r=await window.storage.get(k);if(r)return JSON.parse(r.value);} }catch(e){}
+  try{ const s=localStorage.getItem(k); if(s!==null)return JSON.parse(s); }catch(e){}
+  return mem[k]??d;
+}
+async function grabar(k,v){
+  mem[k]=v;
+  try{ if(window.storage)await window.storage.set(k,JSON.stringify(v)); }catch(e){}
+  try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
+}
+
+const $=s=>document.querySelector(s);
+const hoyISO=()=>new Date().toISOString().slice(0,10);
+const mezclar=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+function clave(m,i){return m+":"+i;}
+function tarjeta(m,i){
+  const k=clave(m,i);
+  if(!est[k])est[k]={c:1,p:0,i:0,a:0};
+  return est[k];
+}
+function todasLasClaves(){
+  const r=[];
+  Object.keys(MATERIAS).forEach(m=>MATERIAS[m].items.forEach((_,i)=>r.push([m,i])));
+  return r;
+}
+function diasHasta(f){
+  const a=new Date(f+"T00:00:00"), b=new Date(hoyISO()+"T00:00:00");
+  return Math.round((a-b)/86400000);
+}
+function fechaExamen(id){
+  for(const f of Object.keys(EXAMENES))
+    for(const e of EXAMENES[f]) if(e.id===id) return {f,h:e.h};
+  return null;
+}
+function examenesOrdenados(){
+  const r=[];
+  Object.keys(EXAMENES).sort().forEach(f=>EXAMENES[f].forEach(e=>r.push({...e,f,dias:diasHasta(f)})));
+  return r;
+}
+function proximoExamen(){
+  return examenesOrdenados().find(e=>e.dias>=0)||examenesOrdenados().slice(-1)[0];
+}
+
+/* estadísticas */
+function statsMateria(m){
+  const t=MATERIAS[m].items.length;
+  let dom=0,rep=0,deb=0,nue=0;
+  MATERIAS[m].items.forEach((_,i)=>{
+    const c=est[clave(m,i)];
+    if(!c||c.i===0)nue++;
+    else if(c.c>=4)dom++;
+    else if(c.c>=2)rep++;
+    else deb++;
+  });
+  return {t,dom,rep,deb,nue,pct:Math.round(dom/t*100)};
+}
+function statsGlobal(){
+  let dom=0,rep=0,deb=0;
+  todasLasClaves().forEach(([m,i])=>{
+    const c=est[clave(m,i)];
+    if(!c||c.i===0)return;
+    if(c.c>=4)dom++;else if(c.c>=2)rep++;else deb++;
+  });
+  return {dom,rep,deb};
+}
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+const VISTAS=["vHoy","vSesion","vPausa","vFin","vSim","vDebiles","vAjustes"];
+function ver(id){
+  VISTAS.forEach(v=>$("#"+v).classList.toggle("oculto",v!==id));
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.v===id)));
+  document.querySelector("nav").classList.toggle("oculto",id==="vSesion"||id==="vPausa");
+  window.scrollTo(0,0);
+  if(id==="vHoy")pintarHoy();
+  if(id==="vSim")pintarSim();
+  if(id==="vDebiles")pintarDebiles();
+  if(id==="vAjustes")pintarAjustes();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(S.activa && !confirm("Hay una sesión en curso. ¿Salir?"))return;
+  pararReloj();ver(b.dataset.v);
+});
+
+/* ============================================================
+   PANEL DE HOY
+   ============================================================ */
+function pintarHoy(){
+  const p=proximoExamen();
+  const st=statsMateria(p.id);
+  const d=p.dias;
+  $("#proxNombre").textContent=MATERIAS[p.id].n;
+  $("#proxDet").textContent=(d===0?"HOY":d===1?"MAÑANA":"EN "+d+" DÍAS")+" · "+p.h+" · "+st.pct+"% dominado";
+
+  const c=$("#listaEx");c.innerHTML="";
+  examenesOrdenados().forEach(e=>{
+    if(e.dias<0)return;
+    const s=statsMateria(e.id);
+    const b=document.createElement("button");
+    b.className="ex"+(e.dias===0?" hoy":"")+(e.dias<=1?" urgente":"");
+    b.innerHTML=`<span class="dias"><b>${e.dias===0?"HOY":e.dias}</b><span>${e.dias===0?"":"días"}</span></span>
+      <span class="info"><b>${MATERIAS[e.id].n}</b>
+        <span>${e.f.slice(8)}/${e.f.slice(5,7)} · ${e.h} · ${s.t} tarjetas</span>
+        <span class="medidor"><i style="width:${s.pct}%;background:${s.pct>=70?"var(--verde)":s.pct>=40?"var(--ambar)":"var(--rojo)"}"></i></span>
+      </span>
+      <span class="dom"><b>${s.pct}%</b></span>`;
+    b.onclick=()=>iniciarSesion(15,e.id);
+    c.appendChild(b);
+  });
+
+  const g=statsGlobal();
+  $("#stDom").textContent=g.dom;$("#stRep").textContent=g.rep;$("#stDeb").textContent=g.deb;
+}
+$("#btn25").onclick=()=>iniciarSesion(25,null);
+$("#btn15").onclick=()=>iniciarSesion(15,null);
+
+/* ============================================================
+   COLA DE ESTUDIO — prioridad por examen cercano y por caja
+   ============================================================ */
+function construirCola(soloMateria){
+  const ahora=Date.now();
+  const orden={};
+  examenesOrdenados().forEach((e,k)=>{if(orden[e.id]===undefined)orden[e.id]=e.dias<0?99:e.dias;});
+  let pool=todasLasClaves().filter(([m])=>!soloMateria||m===soloMateria);
+  pool=pool.map(([m,i])=>{
+    const c=tarjeta(m,i);
+    const vence=c.p<=ahora?0:1;
+    return {m,i,c,orden:(orden[m]??50),vence};
+  });
+  // primero lo que vence hoy, dentro de eso el examen más cercano, luego la caja más baja
+  pool.sort((a,b)=> a.vence-b.vence || a.orden-b.orden || a.c.c-b.c.c || a.c.i-b.c.i);
+  return pool;
+}
+
+/* ============================================================
+   TEMPORIZADOR DE ENFOQUE
+   ============================================================ */
+let tick=null;
+function correrReloj(seg,alTerminar,elReloj){
+  pararReloj();
+  const total=seg;let queda=seg;
+  const pinta=()=>{
+    (elReloj||$("#reloj")).textContent=mmss(queda);
+    $("#barra i").style.width=((total-queda)/total*100)+"%";
+  };
+  pinta();
+  tick=setInterval(()=>{
+    queda--;
+    if(queda<=0){pararReloj();pinta();alTerminar();return;}
+    pinta();
+  },1000);
+}
+function pararReloj(){if(tick){clearInterval(tick);tick=null;}}
+
+/* ============================================================
+   SESIÓN DE ESTUDIO
+   ============================================================ */
+let S={activa:false,cola:[],k:0,vistas:0,ok:0,min:0,materia:null,inicio:0};
+
+function iniciarSesion(min,materia){
+  S={activa:true,cola:construirCola(materia),k:0,vistas:0,ok:0,min,materia,inicio:Date.now()};
+  if(!S.cola.length){alert("No hay tarjetas para esa materia.");return;}
+  $("#reloj").classList.remove("oculto");
+  ver("vSesion");
+  correrReloj(min*60,terminarSesion);
+  siguienteTarjeta();
+}
+
+function siguienteTarjeta(){
+  if(S.k>=S.cola.length){S.cola=construirCola(S.materia);S.k=0;}
+  const t=S.cola[S.k];
+  const it=MATERIAS[t.m].items[t.i];
+  $("#sMat").textContent=MATERIAS[t.m].n;
+  $("#sCont").textContent="caja "+t.c.c+"/4 · "+S.vistas+" hechas";
+  $("#sTipo").textContent=it.t==="mc"?"Opción múltiple":it.t==="rec"?"Recuerdo activo":"Tarea";
+  $("#sPreg").textContent=it.q;
+  const c=$("#sCuerpo");c.innerHTML="";
+
+  if(it.t==="mc")pintaMC(c,it,t);
+  else if(it.t==="rec")pintaRec(c,it,t);
+  else pintaTarea(c,it,t);
+}
+
+function pintaMC(c,it,t){
+  const correcta=it.o[it.a];
+  let resuelto=false;
+  const cont=document.createElement("div");
+  mezclar(it.o).forEach(o=>{
+    const b=document.createElement("button");b.className="op";b.textContent=o;
+    b.onclick=()=>{
+      if(resuelto)return;resuelto=true;
+      const ok=(o===correcta);
+      b.classList.add(ok?"ok":"mal");
+      if(!ok)[...cont.children].forEach(x=>{if(x.textContent===correcta)x.classList.add("reveal");});
+      if(it.e){const e=document.createElement("div");e.className="exp";e.textContent=it.e;c.appendChild(e);}
+      calificar(t,ok?"si":"no",ok);
+    };
+    cont.appendChild(b);
+  });
+  c.appendChild(cont);
+}
+
+function pintaRec(c,it,t){
+  const b=document.createElement("button");b.className="btn sec";b.textContent="Ver respuesta";
+  b.onclick=()=>{
+    b.remove();
+    const r=document.createElement("div");r.className="resp";r.textContent=it.r;c.appendChild(r);
+    autoevaluar(c,t);
+  };
+  c.appendChild(b);
+}
+
+function pintaTarea(c,it,t){
+  const d=document.createElement("div");d.className="resp";d.textContent=it.d;c.appendChild(d);
+  const g=document.createElement("div");g.className="opciones";
+  const a=document.createElement("button");a.className="btn fila";a.textContent="Hecho";
+  a.onclick=()=>calificar(t,"si",true);
+  const n=document.createElement("button");n.className="btn fila sec";n.textContent="Pendiente";
+  n.onclick=()=>calificar(t,"no",false);
+  g.appendChild(a);g.appendChild(n);c.appendChild(g);
+}
+
+function autoevaluar(c,t){
+  const g=document.createElement("div");g.className="autoev";
+  [["La sabía","si","si"],["A medias","medio","medio"],["No la sabía","no","no"]].forEach(([txt,cls,val])=>{
+    const b=document.createElement("button");b.className=cls;b.textContent=txt;
+    b.onclick=()=>calificar(t,val,val==="si");
+    g.appendChild(b);
+  });
+  c.appendChild(g);
+}
+
+async function calificar(t,nivel,acierto){
+  const c=t.c;
+  c.i++;
+  if(nivel==="si"){c.a++;c.c=Math.min(4,c.c+1);}
+  else if(nivel==="medio"){/* se queda en la misma caja */}
+  else{c.c=1;}
+  c.p=Date.now()+INTERVALO[c.c];
+  est[clave(t.m,t.i)]=c;
+  S.vistas++;if(acierto)S.ok++;
+  await grabar("est7:tarjetas",est);
+
+  const cont=$("#sCuerpo");
+  const g=document.createElement("div");g.className="opciones";g.style.marginTop="14px";
+  const b=document.createElement("button");b.className="btn";b.textContent="Siguiente";
+  b.onclick=()=>{S.k++;siguienteTarjeta();};
+  g.appendChild(b);cont.appendChild(b);
+  b.scrollIntoView({block:"nearest"});
+}
+
+$("#sSalir").onclick=()=>{if(confirm("¿Terminar la sesión?"))terminarSesion();};
+
+function terminarSesion(){
+  pararReloj();S.activa=false;
+  $("#reloj").classList.add("oculto");$("#barra i").style.width="0";
+  const minutos=Math.max(1,Math.round((Date.now()-S.inicio)/60000));
+  racha.min=(racha.min||0)+minutos;
+  if(!racha.dias.includes(hoyISO()))racha.dias.push(hoyISO());
+  grabar("est7:racha",racha);
+  $("#fVistas").textContent=S.vistas;
+  $("#fAcierto").textContent=(S.vistas?Math.round(S.ok/S.vistas*100):0)+"%";
+  $("#fMin").textContent=minutos;
+  const p=S.vistas?S.ok/S.vistas:0;
+  $("#fTexto").textContent=p>=.85?"Buen nivel. Cambia de materia en la próxima sesión."
+    :p>=.6?"Vas bien, pero todavía hay huecos. Revisa la pestaña Débiles."
+    :"Demasiados fallos. Vuelve al libro con estos temas antes de la siguiente sesión.";
+  ver("vFin");
+}
+$("#fSeguir").onclick=()=>iniciarPausa();
+$("#fSalir").onclick=()=>ver("vHoy");
+
+function iniciarPausa(){
+  ver("vPausa");
+  correrReloj(5*60,()=>{ver("vHoy");alert("Descanso terminado. A la siguiente sesión.");},$("#pReloj"));
+}
+$("#pSaltar").onclick=()=>{pararReloj();$("#barra i").style.width="0";ver("vHoy");};
+
+/* ============================================================
+   SIMULACRO — 10 preguntas seguidas, calificado
+   ============================================================ */
+let SIM={items:[],k:0,ok:0,fallos:[],mat:null};
+function pintarSim(){
+  const c=$("#listaSim");c.innerHTML="";
+  examenesOrdenados().forEach(e=>{
+    if(e.dias<0)return;
+    const mcs=MATERIAS[e.id].items.filter(x=>x.t==="mc").length;
+    if(mcs<4)return;
+    const b=document.createElement("button");b.className="ex";
+    b.innerHTML=`<span class="info"><b>${MATERIAS[e.id].n}</b><span>${mcs} preguntas disponibles</span></span>
+      <span class="dom"><b>›</b></span>`;
+    b.onclick=()=>iniciarSim(e.id);
+    c.appendChild(b);
+  });
+}
+function iniciarSim(m){
+  const idx=MATERIAS[m].items.map((x,i)=>[x,i]).filter(([x])=>x.t==="mc");
+  SIM={items:mezclar(idx).slice(0,10),k:0,ok:0,fallos:[],mat:m};
+  $("#reloj").classList.remove("oculto");
+  ver("vSesion");
+  correrReloj(10*60,cerrarSim);
+  pintaSimPregunta();
+}
+function pintaSimPregunta(){
+  if(SIM.k>=SIM.items.length)return cerrarSim();
+  const [it,i]=SIM.items[SIM.k];
+  $("#sMat").textContent="Simulacro · "+MATERIAS[SIM.mat].n;
+  $("#sCont").textContent=(SIM.k+1)+" / "+SIM.items.length;
+  $("#sTipo").textContent="Sin ayuda";
+  $("#sPreg").textContent=it.q;
+  const c=$("#sCuerpo");c.innerHTML="";
+  const correcta=it.o[it.a];
+  let listo=false;
+  mezclar(it.o).forEach(o=>{
+    const b=document.createElement("button");b.className="op";b.textContent=o;
+    b.onclick=async()=>{
+      if(listo)return;listo=true;
+      const ok=(o===correcta);
+      const t={m:SIM.mat,i,c:tarjeta(SIM.mat,i)};
+      if(ok)SIM.ok++;else SIM.fallos.push([it,correcta]);
+      t.c.i++;if(ok){t.c.a++;t.c.c=Math.min(4,t.c.c+1);}else t.c.c=1;
+      t.c.p=Date.now()+INTERVALO[t.c.c];
+      est[clave(SIM.mat,i)]=t.c;await grabar("est7:tarjetas",est);
+      SIM.k++;pintaSimPregunta();
+    };
+    c.appendChild(b);
+  });
+}
+function cerrarSim(){
+  pararReloj();$("#reloj").classList.add("oculto");$("#barra i").style.width="0";
+  const n=SIM.k||SIM.items.length;
+  const nota=(SIM.ok/SIM.items.length*10);
+  ver("vSim");
+  const c=$("#listaSim");
+  const r=document.createElement("div");r.className="tarj";
+  let lista="";
+  SIM.fallos.forEach(([it,corr])=>{lista+=`<td style="color:var(--texto)">${it.q}</td><td style="color:var(--verde)">${corr}</td></tr><tr>`;});
+  r.innerHTML=`<h3 style="margin:0 0 4px">Nota: ${nota.toFixed(1)} / 10</h3>
+    <p class="nota">${SIM.ok} de ${SIM.items.length} correctas en ${MATERIAS[SIM.mat].n}.
+    ${nota>=8?"Nivel de examen alcanzado.":nota>=6?"Aprobado justo. Repite el simulacro mañana.":"Todavía no está listo: vuelve al libro."}</p>
+    ${SIM.fallos.length?`<h2 style="margin-top:16px">Lo que falló</h2><table><tr>${lista}</tr></table>`:""}`;
+  c.prepend(r);
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   DÉBILES
+   ============================================================ */
+function pintarDebiles(){
+  const c=$("#listaDeb");c.innerHTML="";
+  const debiles={};
+  todasLasClaves().forEach(([m,i])=>{
+    const t=est[clave(m,i)];
+    if(t&&t.i>0&&t.c===1){(debiles[m]=debiles[m]||[]).push(i);}
+  });
+  const mats=Object.keys(debiles);
+  if(!mats.length){
+    c.innerHTML='<div class="tarj"><p class="nota" style="margin:0">Todavía no hay fallos registrados. Empieza una sesión desde la pestaña Hoy.</p></div>';
+    return;
+  }
+  mats.forEach(m=>{
+    const d=document.createElement("div");d.className="tarj";
+    let li="";
+    debiles[m].forEach(i=>{li+=`<tr><td style="color:var(--texto)">${MATERIAS[m].items[i].q}</td></tr>`;});
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:10px">
+        <b style="font-size:15px">${MATERIAS[m].n}</b>
+        <span class="pill" style="margin-left:auto;color:var(--rojo)">${debiles[m].length}</span></div>
+      <table style="margin-top:8px">${li}</table>`;
+    const b=document.createElement("button");b.className="btn sec";b.style.marginTop="12px";
+    b.textContent="Repasar solo esta materia";
+    b.onclick=()=>iniciarSesion(15,m);
+    d.appendChild(b);
+    c.appendChild(d);
+  });
+}
+
+/* ============================================================
+   AJUSTES
+   ============================================================ */
+function pintarAjustes(){
+  const t=$("#tablaAv");t.innerHTML="";
+  Object.keys(MATERIAS).forEach(m=>{
+    const s=statsMateria(m);const e=fechaExamen(m);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td style="color:var(--texto)">${MATERIAS[m].n}<br>
+        <span style="color:var(--tenue);font-family:var(--mono);font-size:11px">${e?e.f.slice(8)+"/"+e.f.slice(5,7)+" · "+e.h:""}</span></td>
+      <td><span class="pill" style="color:var(--verde)">${s.dom} dominadas</span>
+          <span class="pill" style="color:var(--ambar)">${s.rep} repaso</span>
+          <span class="pill" style="color:var(--rojo)">${s.deb} débiles</span>
+          <span class="pill">${s.nue} nuevas</span></td>`;
+    t.appendChild(tr);
+  });
+}
+$("#borrar").onclick=async()=>{
+  if(!confirm("Esto borra todo el avance registrado. ¿Continuar?"))return;
+  est={};racha={dias:[],min:0};
+  await grabar("est7:tarjetas",est);await grabar("est7:racha",racha);
+  pintarAjustes();
+};
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+(async function(){
+  est=await leer("est7:tarjetas",{});
+  racha=await leer("est7:racha",{dias:[],min:0});
+  ver("vHoy");
+})();
+</script>
+</body>
+</html>
